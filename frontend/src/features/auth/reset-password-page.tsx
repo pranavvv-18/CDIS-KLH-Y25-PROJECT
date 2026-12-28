@@ -7,6 +7,7 @@ import { Notice } from '@/components/notice'
 import { PasswordInput } from '@/components/password-input'
 import { Button } from '@/components/ui/button'
 import { Field } from '@/components/ui/field'
+import { MOCK_MODE } from '@/config/data-source'
 import { useDocumentTitle } from '@/hooks/use-document-title'
 import { bind } from '@/lib/forms'
 import { resetSchema, type ResetValues } from '@/lib/validation'
@@ -15,7 +16,9 @@ import { api, errorMessage } from '@/services'
 export function ResetPasswordPage() {
   useDocumentTitle('Choose a new password')
   const navigate = useNavigate()
-  const token = (useLocation().state as { token?: string } | null)?.token
+  const location = useLocation()
+  // The link carries the token after "#", which browsers never send to a server. Mock mode passes the email instead.
+  const token = MOCK_MODE ? (location.state as { token?: string } | null)?.token : new URLSearchParams(location.hash.slice(1)).get('token')
   const form = useForm<ResetValues>({ resolver: zodResolver(resetSchema), defaultValues: { newPassword: '', confirmPassword: '' } })
   const reset = useMutation({
     mutationFn: (v: ResetValues) => api.auth.confirmPasswordReset(token ?? '', v.newPassword),
@@ -31,7 +34,7 @@ export function ResetPasswordPage() {
   return (
     <>
       <h1 className="wide text-[26px] font-bold tracking-[-0.01em] text-steel-900">Choose a new password</h1>
-      <p className="mt-1 text-[15px] text-ink-muted">For {token}</p>
+      <p className="mt-1 text-[15px] text-ink-muted">{MOCK_MODE ? `For ${token}` : 'You will be signed out on every device.'}</p>
       <form onSubmit={form.handleSubmit((v) => reset.mutate(v))} noValidate className="mt-6 flex flex-col gap-4">
         {reset.error && (
           <Notice tone="danger" role="alert">

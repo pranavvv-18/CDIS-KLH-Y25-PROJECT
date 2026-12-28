@@ -81,7 +81,7 @@ export function AnalyticsPage() {
     <>
       <PageHeader
         title="Analytics and reports"
-        description="Calculated from the grievance records in this demo."
+        description="Calculated from the grievance records."
         breadcrumbs={[{ label: 'Dashboard', to: '/admin' }, { label: 'Analytics and reports' }]}
         actions={
           <>

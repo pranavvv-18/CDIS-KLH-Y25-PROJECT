@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { NavLink } from 'react-router'
 import { toast } from 'sonner'
 import { ConfirmDialog } from '@/components/confirm-dialog'
+import { MOCK_MODE } from '@/config/data-source'
 import { useAuth, useCurrentUser } from '@/features/auth/auth-context'
 import { useMyTotals, useNotifications, useResetDemo } from '@/hooks/queries'
 import { cn } from '@/lib/utils'
@@ -63,12 +64,20 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
       </nav>
 
       <div className="border-t border-line px-5 py-3.5 text-xs leading-relaxed text-ink-subtle">
-        <p>
-          <span className="font-semibold text-ink">Demonstration data.</span> Fictional records saved in this browser only. No server is connected.
-        </p>
-        <button type="button" onClick={() => setConfirmReset(true)} className="mt-1.5 inline-flex items-center gap-1.5 font-semibold text-primary hover:underline">
-          <RotateCcw className="size-3.5" aria-hidden /> Reset demo data
-        </button>
+        {MOCK_MODE ? (
+          <>
+            <p>
+              <span className="font-semibold text-ink">Demonstration data.</span> Fictional records saved in this browser only. No server is connected.
+            </p>
+            <button type="button" onClick={() => setConfirmReset(true)} className="mt-1.5 inline-flex items-center gap-1.5 font-semibold text-primary hover:underline">
+              <RotateCcw className="size-3.5" aria-hidden /> Reset demo data
+            </button>
+          </>
+        ) : (
+          <p>
+            <span className="font-semibold text-ink">Academic prototype.</span> All people and records are fictional.
+          </p>
+        )}
       </div>
 
       <ConfirmDialog

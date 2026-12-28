@@ -14,6 +14,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
+import { MOCK_MODE } from '@/config/data-source'
 import { DEMO_PERSONAS, ROLE_HOME, ROLE_LABEL, grievancePath } from '@/config/roles'
 import { useAuth, useCurrentUser } from '@/features/auth/auth-context'
 import { useMarkNotifications, useNotifications } from '@/hooks/queries'
@@ -60,7 +61,7 @@ export function Topbar({ onOpenMenu }: { onOpenMenu: () => void }) {
       </form>
 
       <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2 xl:ml-0">
-        <DemoRoleSwitcher />
+        {MOCK_MODE && <DemoRoleSwitcher />}
         <NotificationMenu />
         <UserMenu />
       </div>
@@ -198,7 +199,12 @@ function UserMenu() {
         </DropdownMenuItem>
         <DropdownMenuItem
           onSelect={async () => {
-            await logout()
+            try {
+              await logout()
+            } catch (err) {
+              toast.error('You are still signed in', { description: errorMessage(err) })
+              return
+            }
             await navigate('/login', { replace: true })
             toast.success('Signed out')
           }}

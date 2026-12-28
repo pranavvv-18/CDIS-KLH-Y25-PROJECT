@@ -1,9 +1,8 @@
 /**
  * Service interfaces: the boundary between the UI and the data source.
  *
- * Today they are implemented by `./mock/*` (in-browser demo data). When the
- * FastAPI backend exists, an HTTP implementation of these interfaces is added
- * and selected in `./index.ts`. Pages, hooks and components do not change.
+ * Implemented by `./http/*` (the FastAPI backend) and `./mock/*` (in-browser
+ * demonstration data). `./index.ts` selects one.
  * Endpoint details are in docs/API_CONTRACT.md.
  */
 import type {
@@ -49,13 +48,13 @@ export interface AuthService {
   registrationOptions(): Promise<{ departments: { id: string; name: string }[]; locations: { id: string; name: string }[] }>
   /** POST /auth/logout */
   logout(): Promise<void>
-  /** GET /auth/me: restores the current session, or null. */
+  /** POST /auth/refresh: restores the current session, or null. */
   restoreSession(): Promise<Session | null>
   /** POST /auth/password-reset: always succeeds, so it never reveals which accounts exist. */
   requestPasswordReset(email: string): Promise<void>
-  /** POST /auth/password-reset/confirm. The real API needs an emailed token; the demo uses the email itself. */
+  /** POST /auth/password-reset/confirm. The API needs the token from the reset link; mock mode uses the email itself. */
   confirmPasswordReset(token: string, newPassword: string): Promise<void>
-  /** Demonstration only: sign in as the demo account for a role. No real equivalent. */
+  /** Mock mode only: sign in as the demo account for a role. The API has no equivalent. */
   signInAsDemoRole(role: Role): Promise<Session>
   /** PATCH /users/me */
   updateProfile(req: UpdateProfileRequest): Promise<User>
@@ -125,7 +124,7 @@ export interface AnalyticsService {
   activity(limit: number): Promise<ActivityItem[]>
 }
 
-/** Demonstration only. Removed with the mock layer. */
+/** Mock mode only. */
 export interface DemoService {
   reset(): Promise<void>
 }

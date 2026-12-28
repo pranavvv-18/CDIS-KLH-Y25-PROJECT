@@ -82,8 +82,8 @@ export function AttachmentList({ attachments }: { attachments: Attachment[] }) {
               <div className="flex gap-3 rounded-md border border-line bg-surface-sunken p-4 text-sm text-ink-muted">
                 <Info className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
                 <p>
-                  File contents are not stored in this demonstration build, only the file's details. Files chosen in this browser tab
-                  can be previewed until the page is refreshed. Server-side storage is planned for the backend phase.
+                  Mock mode does not store file contents, only the file's details. Files chosen in this browser tab can be
+                  previewed until the page is refreshed.
                 </p>
               </div>
             )}

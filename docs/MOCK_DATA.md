@@ -2,7 +2,16 @@
 
 All of it is **fictional**. People, IDs (`DEMO-…`), emails (`@ael-demo.example`, a reserved domain), departments, locations, target times and grievances were invented for this project. They do not describe AEL's real staff, structure, sites or policies.
 
-## Where it lives
+## Two copies
+
+| Running | Data |
+|---|---|
+| `npm run dev` with the backend | PostgreSQL, filled by `python -m scripts.seed`. See [backend/README.md](../backend/README.md) |
+| `npm run dev:mock` | The browser only. No backend needed |
+
+Both use the same people, places and grievance texts. The backend's copy is `backend/scripts/seed_data/demo.json`. The random choices differ, so numbers such as Resolved and Closed can differ slightly. The scenarios below are in both.
+
+## Where the mock copy lives
 
 | File in `frontend/src/mocks` | Contents |
 |---|---|
@@ -35,7 +44,7 @@ Pages never import these files. They call the services in `frontend/src/services
 
 ## Demo accounts
 
-Use the buttons on the sign-in page, or these emails with the password `demo1234`.
+Every account has the password `demo1234`. In mock mode, the sign-in page also has a button for each role.
 
 | Role | Name | Email |
 |---|---|---|
@@ -57,6 +66,8 @@ Use the buttons on the sign-in page, or these emails with the password `demo1234
 The year in the IDs follows the current date.
 
 ## Saving and resetting
+
+With the backend, `docker compose run --rm api python -m scripts.seed --reset` deletes everything and adds the demo data again. The rest of this section is about mock mode.
 
 Changes are saved in this browser and survive a refresh. **Reset demo data** in the sidebar restores the original set. Each browser has its own copy, so two computers do not share changes.
 

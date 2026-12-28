@@ -1,0 +1,87 @@
+# Start:  docker compose up -d --build
+# Seed:   docker compose run --rm api python -m scripts.seed
+# Test:   docker compose --profile test run --rm --build tests
+name: aparna-grievance
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-ael_grievance}
+      POSTGRES_USER: ${POSTGRES_USER:-ael_app}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Copy .env.example to .env first}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      # This computer only.
+      - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  # Applies new migrations, then exits. It never drops or recreates data.
+  migrate:
+    build: { context: ., target: runtime }
+    image: aparna-grievance-api
+    command: ["alembic", "upgrade", "head"]
+    environment: &app-env
+      APP_ENV: ${APP_ENV:-development}
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-ael_app}:${POSTGRES_PASSWORD:?Copy .env.example to .env first}@db:5432/${POSTGRES_DB:-ael_grievance}
+      JWT_SECRET: ${JWT_SECRET:?Copy .env.example to .env first}
+      ACCESS_TOKEN_MINUTES: ${ACCESS_TOKEN_MINUTES:-15}
+      SESSION_HOURS: ${SESSION_HOURS:-12}
+      REMEMBERED_SESSION_DAYS: ${REMEMBERED_SESSION_DAYS:-30}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173}
+      PUBLIC_API_URL: ${PUBLIC_API_URL:-http://localhost:8000}
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:5173}
+      UPLOAD_DIR: /srv/uploads
+      EMAIL_BACKEND: ${EMAIL_BACKEND:-disabled}
+      PASSWORD_RESET_MINUTES: ${PASSWORD_RESET_MINUTES:-30}
+      ACCOUNT_SETUP_HOURS: ${ACCOUNT_SETUP_HOURS:-72}
+      RATE_LIMIT_ENABLED: ${RATE_LIMIT_ENABLED:-true}
+    depends_on:
+      db: { condition: service_healthy }
+
+  api:
+    image: aparna-grievance-api
+    environment: *app-env
+    volumes:
+      - ./uploads:/srv/uploads
+    ports:
+      - "127.0.0.1:${API_PORT:-8000}:8000"
+    depends_on:
+      db: { condition: service_healthy }
+      migrate: { condition: service_completed_successfully }
+    restart: unless-stopped
+
+  # A separate, throwaway server for the tests. Nothing in it is kept.
+  db-test:
+    profiles: [test]
+    image: postgres:17-alpine
+    command: ["postgres", "-c", "fsync=off", "-c", "full_page_writes=off", "-c", "synchronous_commit=off"]
+    environment:
+      POSTGRES_DB: ael_grievance_test
+      POSTGRES_USER: test
+      POSTGRES_PASSWORD: test
+    tmpfs: /var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:${TEST_POSTGRES_PORT:-5434}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U test -d ael_grievance_test"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+  tests:
+    profiles: [test]
+    build: { context: ., target: test }
+    environment:
+      TEST_DATABASE_URL: postgresql+psycopg://test:test@db-test:5432/ael_grievance_test
+    depends_on:
+      db-test: { condition: service_healthy }
+
+volumes:
+  pgdata:

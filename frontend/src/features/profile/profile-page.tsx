@@ -15,6 +15,7 @@ import { Switch } from '@/components/ui/switch'
 import { ROLE_HOME, ROLE_LABEL } from '@/config/roles'
 import { useAuth, useCurrentUser } from '@/features/auth/auth-context'
 import { useChangePassword, useDepartments, useLocations, useUpdateProfile } from '@/hooks/queries'
+import { MOCK_MODE } from '@/config/data-source'
 import { applyApiError, bind } from '@/lib/forms'
 import { formatDate } from '@/lib/format'
 import { EXPLANATION_MIN_LENGTH, PRIORITY_LABEL, REOPEN_WINDOW_DAYS, TARGET_DAYS } from '@/lib/lifecycle'
@@ -114,7 +115,7 @@ function ChangePassword() {
 
   return (
     <Panel aria-labelledby="pw-h">
-      <PanelHeader id="pw-h" title="Change password" description="Simulated in this browser. Do not use a real password." />
+      <PanelHeader id="pw-h" title="Change password" description={MOCK_MODE ? 'Simulated in this browser. Do not use a real password.' : 'This also signs you out on every other device.'} />
       <form onSubmit={form.handleSubmit(submit)} noValidate>
         <PanelBody className="grid gap-4 sm:grid-cols-2">
           {error && (

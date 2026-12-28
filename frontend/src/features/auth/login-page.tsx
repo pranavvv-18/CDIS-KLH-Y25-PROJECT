@@ -9,6 +9,7 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { Field } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { ORGANISATION } from '@/config/organisation'
+import { MOCK_MODE } from '@/config/data-source'
 import { DEMO_PERSONAS, ROLE_HOME, ROLE_LABEL } from '@/config/roles'
 import { useDocumentTitle } from '@/hooks/use-document-title'
 import { bind } from '@/lib/forms'
@@ -79,7 +80,8 @@ export function LoginPage() {
         </Link>
       </p>
 
-      <section aria-labelledby="demo-h" className="mt-8 rounded-lg border border-dashed border-amber bg-amber-soft/50">
+      {MOCK_MODE && (
+        <section aria-labelledby="demo-h" className="mt-8 rounded-lg border border-dashed border-amber bg-amber-soft/50">
         <div className="px-4 pt-3.5 pb-3">
           <h2 id="demo-h" className="font-semibold text-steel-900">
             Demonstration access
@@ -113,6 +115,7 @@ export function LoginPage() {
           ))}
         </ul>
       </section>
+      )}
     </>
   )
 }

@@ -1,11 +1,12 @@
 /**
  * Session state for the UI. Role-based routing here is PRESENTATION logic: it
- * decides which screens to show. It is not security. Real authentication and
- * authorisation belong to the FastAPI backend.
+ * decides which screens to show. It is not security. The FastAPI backend
+ * authenticates every request and enforces every permission itself.
  */
 import { useQueryClient } from '@tanstack/react-query'
 import * as React from 'react'
-import { api } from '@/services'
+import { toast } from 'sonner'
+import { api, errorMessage, onSessionEnded } from '@/services'
 import type { LoginRequest, RegisterEmployeeRequest, Role, Session, User } from '@/types'
 
 interface AuthContextValue {
@@ -32,11 +33,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     api.auth
       .restoreSession()
       .then((s) => !cancelled && setUser(s?.user ?? null))
+      .catch((err: unknown) => !cancelled && toast.error('Your session could not be checked', { description: errorMessage(err) }))
       .finally(() => !cancelled && setReady(true))
     return () => {
       cancelled = true
     }
   }, [])
+
+  React.useEffect(
+    () =>
+      onSessionEnded(() => {
+        setUser(null)
+        qc.clear()
+        toast.info('Your session has ended', { description: 'Sign in again to continue.' })
+      }),
+    [qc],
+  )
 
   const value = React.useMemo<AuthContextValue>(() => {
     // Never carry one account's cached data into another account's session.

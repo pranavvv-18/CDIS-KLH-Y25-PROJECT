@@ -1,5 +1,5 @@
 /**
- * Checks the demo data and the mock services without a browser.
+ * Checks the demo data and the mock services without a browser or a backend.
  * Run with: npm run verify
  */
 import assert from 'node:assert/strict'
@@ -15,7 +15,7 @@ globalThis.window = { localStorage: new MemoryStorage(), sessionStorage: new Mem
 
 // Skip simulated latency.
 const realTimeout = globalThis.setTimeout
-const vite = await createServer({ cacheDir: 'node_modules/.vite-verify', server: { middlewareMode: true, hmr: false, ws: false }, appType: 'custom', logLevel: 'error', optimizeDeps: { noDiscovery: true, include: [] } })
+const vite = await createServer({ mode: 'mock', cacheDir: 'node_modules/.vite-verify', server: { middlewareMode: true, hmr: false, ws: false }, appType: 'custom', logLevel: 'error', optimizeDeps: { noDiscovery: true, include: [] } })
 const { api } = await vite.ssrLoadModule('/src/services/index.ts')
 const { getDb } = await vite.ssrLoadModule('/src/mocks/db.ts')
 const life = await vite.ssrLoadModule('/src/lib/lifecycle.ts')

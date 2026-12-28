@@ -1,7 +1,8 @@
 /**
  * Where the client keeps the current session. "Remember me" uses
  * localStorage; otherwise sessionStorage (cleared when the tab closes).
- * With the real backend this holds the JWT returned by /auth/login.
+ * Mock mode only. With the backend, nothing about the session is stored here:
+ * the access token stays in memory and the refresh token is an HttpOnly cookie.
  */
 import type { Session } from '@/types'
 

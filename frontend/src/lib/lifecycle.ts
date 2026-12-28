@@ -2,7 +2,7 @@
  * Grievance lifecycle: the single source of truth for which status changes
  * exist, who may make them, and how target dates work. The UI uses it to
  * decide which actions to offer; the mock workflow uses it to validate
- * requests. The FastAPI backend must enforce the same rules.
+ * requests. The FastAPI backend enforces the same rules itself.
  *
  *   SUBMITTED → UNDER_REVIEW → ASSIGNED → IN_PROGRESS → RESOLVED → CLOSED
  *                                          ↕        ↕

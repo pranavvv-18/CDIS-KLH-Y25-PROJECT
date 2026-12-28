@@ -1,8 +1,15 @@
 # Roles and permissions
 
-The rules are in [`frontend/src/lib/lifecycle.ts`](../frontend/src/lib/lifecycle.ts). The interface uses them to decide which actions to show, and the mock services check them again on every call.
+**The backend enforces every rule here** on every request, whatever the page shows or sends:
 
-> **This is not security.** Everything runs in the browser, where a user could change it. The FastAPI backend must enforce every rule here itself.
+| Rule | Where |
+|---|---|
+| Who the caller is | The user and session are read from the database each time. The token holds no role |
+| Which grievances are visible | Part of the SQL query: [`repositories/grievances.py`](../backend/app/repositories/grievances.py) |
+| Who can take each step, and from which status | [`workflows/lifecycle.py`](../backend/app/workflows/lifecycle.py) and [`engine.py`](../backend/app/workflows/engine.py) |
+| Administrator-only pages | A dependency on each endpoint |
+
+The frontend has its own copy of the rules in [`lifecycle.ts`](../frontend/src/lib/lifecycle.ts), only to decide which buttons to show. That copy is not security.
 
 ## What each role can do
 
@@ -18,6 +25,8 @@ The rules are in [`frontend/src/lib/lifecycle.ts`](../frontend/src/lib/lifecycle
 | Manage departments, locations, categories, users | No | No | Yes |
 | Analytics, reports, CSV | No | No | Yes |
 | Own profile, password, notifications | Yes | Yes | Yes |
+
+On a confidential grievance, the employee's name, ID, email and employee code never leave the database for a handler. Searching for them does not find it either. The employee's own words and files are not changed, so the form asks them not to name themselves.
 
 Someone else's grievance returns the same "not available" answer as one that does not exist.
 
@@ -42,6 +51,7 @@ Someone else's grievance returns the same "not available" answer as one that doe
 
 - Assigning straight from Submitted records the review step first.
 - Reopening goes to Under Review if the previous handler is no longer active.
+- A handler cannot be assigned a grievance they raised.
 - Closed and Rejected are final.
 - Explanations need at least 15 characters.
 
@@ -49,4 +59,6 @@ Someone else's grievance returns the same "not available" answer as one that doe
 
 - Registration creates employee accounts only.
 - A handler with open grievances cannot be deactivated or change role.
+- Deactivating an account or resetting its password ends its sessions at once.
+- Departments, locations and categories are deactivated, not deleted. Existing grievances keep them.
 - Administrators cannot deactivate themselves or change their own role.

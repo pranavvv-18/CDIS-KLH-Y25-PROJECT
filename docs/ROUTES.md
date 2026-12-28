@@ -7,7 +7,7 @@ Defined in [`frontend/src/app/router.tsx`](../frontend/src/app/router.tsx). Open
 | Path | Page |
 |---|---|
 | `/` | Goes to your dashboard, or to sign-in |
-| `/login` | Sign in, with labelled demonstration access for each role |
+| `/login` | Sign in. Mock mode adds demonstration access for each role |
 | `/register` | Register an employee account |
 | `/forgot-password` | Ask for a reset link (no email is sent) |
 | `/reset-password` | Choose a new password (opened from the previous page) |

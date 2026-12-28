@@ -24,6 +24,7 @@ import { useCurrentUser } from '@/features/auth/auth-context'
 import { SearchBox } from '@/features/grievances/grievance-filters'
 import { FormDialog } from '@/features/setup/setup-list'
 import { useDepartments, useLocations, useSaveUser, useSetUserActive, useUsers } from '@/hooks/queries'
+import { MOCK_MODE } from '@/config/data-source'
 import { applyApiError, bind } from '@/lib/forms'
 import { userSchema, type UserValues } from '@/lib/validation'
 import { errorMessage } from '@/services'
@@ -243,7 +244,7 @@ function UserDialog({ item, isMe, onClose }: { item: User | null; isMe: boolean;
   return (
     <FormDialog
       title={item ? 'Edit user' : 'Add user'}
-      description={item ? undefined : 'No invitation is sent. The account is saved in this browser with the shared demo password.'}
+      description={item ? undefined : MOCK_MODE ? 'No invitation is sent. The account is saved in this browser with the shared demo password.' : 'The user chooses a password from a one-time link. Email is not set up yet, so in development the link is written to the server log.'}
       error={error}
       busy={save.isPending}
       submitLabel={item ? 'Save changes' : 'Add user'}

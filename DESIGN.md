@@ -38,7 +38,7 @@ Corners are 2 to 5px. Panels have a 1px border and almost no shadow. Only menus 
 
 ## Layout
 
-- Dark top bar with search, demo role switcher, notifications and account menu. White 240px sidebar with sections for the role.
+- Dark top bar with search, demo role switcher (mock mode only), notifications and account menu. White 240px sidebar with sections for the role.
 - Below 1024px the sidebar becomes a slide-in menu.
 - Grievance tables become stacked entries on narrower screens. Setup and workload tables scroll sideways inside their panel, with the row menu pinned.
 

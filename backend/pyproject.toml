@@ -1,0 +1,45 @@
+[project]
+name = "aparna-grievance-backend"
+version = "1.0.0"
+description = "API for the Aparna Grievance Management System (academic prototype)"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.169,<1",
+    "uvicorn>=0.58,<1",
+    "sqlalchemy>=2.1,<3",
+    "alembic>=1.20,<2",
+    "psycopg[binary]>=3.3,<4",
+    "pydantic>=2.14,<3",
+    "pydantic-settings>=2.16,<3",
+    "pyjwt>=2.15,<3",
+    "argon2-cffi>=25.1",
+    "python-multipart>=0.0.37",
+    "pillow>=13,<14",
+    "tzdata>=2026.1",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=9.2,<10", "httpx>=0.29,<1", "ruff>=0.17"]
+
+[build-system]
+requires = ["setuptools>=80"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+[tool.ruff]
+line-length = 140
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "S", "N", "SIM", "RUF"]
+ignore = ["N818", "RUF012", "S105", "S106"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101", "S106", "S107", "E402"]
+"alembic/versions/*" = ["E501"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"

@@ -1,4 +1,4 @@
-/** Error shape shared by mock and (future) HTTP services. */
+/** Error shape shared by the HTTP and mock services. Status 0 means the server could not be reached. */
 export class ApiError extends Error {
   readonly status: number
   readonly field?: string

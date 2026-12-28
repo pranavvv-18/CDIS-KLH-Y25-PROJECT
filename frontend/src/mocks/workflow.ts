@@ -4,7 +4,7 @@
  * a record's status, timeline, assignment and notifications can never disagree.
  *
  * It validates against lib/lifecycle and writes the timeline event and the
- * notifications for each step. The FastAPI backend will own this logic.
+ * notifications for each step. Mock mode only: the FastAPI backend has its own engine.
  */
 import {
   ACTIONS,

@@ -12,6 +12,7 @@ import { Input } from '@/components/ui/input'
 import { ORGANISATION } from '@/config/organisation'
 import { useRegistrationOptions } from '@/hooks/queries'
 import { useDocumentTitle } from '@/hooks/use-document-title'
+import { MOCK_MODE } from '@/config/data-source'
 import { applyApiError, bind } from '@/lib/forms'
 import { registerSchema, type RegisterValues } from '@/lib/validation'
 import { useAuth } from './auth-context'
@@ -71,7 +72,7 @@ export function RegisterPage() {
         <Field id="confirmPassword" label="Confirm password" error={errors.confirmPassword?.message}>
           <PasswordInput autoComplete="new-password" {...bind(form, 'confirmPassword')} />
         </Field>
-        <p className="text-[13px] text-ink-subtle sm:col-span-2">This prototype saves the account in this browser only. Do not use a password you use elsewhere.</p>
+        <p className="text-[13px] text-ink-subtle sm:col-span-2">{MOCK_MODE ? 'This demonstration saves the account in this browser only.' : 'This is an academic prototype.'} Do not use a password you use elsewhere.</p>
         <Button type="submit" size="lg" loading={isSubmitting} className="sm:col-span-2">
           Create account
         </Button>

@@ -7,6 +7,7 @@ import { Notice } from '@/components/notice'
 import { Button } from '@/components/ui/button'
 import { Field } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
+import { MOCK_MODE } from '@/config/data-source'
 import { ORGANISATION } from '@/config/organisation'
 import { useDocumentTitle } from '@/hooks/use-document-title'
 import { bind } from '@/lib/forms'
@@ -25,16 +26,24 @@ export function ForgotPasswordPage() {
       {sentTo ? (
         <div className="mt-3 flex flex-col gap-4" role="status">
           <p className="text-[15px] text-ink-muted">
-            If an account exists for <span className="font-semibold text-ink">{sentTo}</span>, a reset link would be emailed to it.
+            If an account exists for <span className="font-semibold text-ink">{sentTo}</span>, {MOCK_MODE ? 'a reset link would be emailed to it.' : 'a reset link was created. It works once.'}
           </p>
-          <Notice tone="amber">
-            <span className="font-semibold">Demonstration only.</span> This build sends no email. Open the page the link would lead to and choose a new password there.
-          </Notice>
-          <Button asChild size="lg">
-            <Link to="/reset-password" state={{ token: sentTo }}>
-              Open the reset page
-            </Link>
-          </Button>
+          {MOCK_MODE ? (
+            <>
+              <Notice tone="amber">
+                <span className="font-semibold">Demonstration only.</span> This build sends no email. Open the page the link would lead to and choose a new password there.
+              </Notice>
+              <Button asChild size="lg">
+                <Link to="/reset-password" state={{ token: sentTo }}>
+                  Open the reset page
+                </Link>
+              </Button>
+            </>
+          ) : (
+            <Notice tone="amber">
+              <span className="font-semibold">Email is not set up in this prototype.</span> In development, the link is written to the server log.
+            </Notice>
+          )}
         </div>
       ) : (
         <>

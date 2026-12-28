@@ -1,9 +1,8 @@
 /**
  * Domain and API types.
  *
- * These mirror the request/response schemas planned for the FastAPI backend
- * (see docs/API_CONTRACT.md). Field names are camelCase on the client; the
- * HTTP implementation will map snake_case payloads to these. Pages depend
+ * These mirror the request and response schemas of the FastAPI backend (see
+ * docs/API_CONTRACT.md). Field names are camelCase in the JSON too. Pages depend
  * only on these types, never on mock internals.
  */
 

@@ -1,8 +1,44 @@
 # QA report
 
-Tested on 28 December 2026, on Windows 11 with the development server and the Claude desktop app's built-in Chromium browser.
+Tested on 28 December 2026, on Windows 11, with Docker Desktop and the Claude desktop app's built-in Chromium browser.
 
-## Automated checks
+## Backend and frontend together
+
+### Automated checks
+
+| Check | Result |
+|---|---|
+| Backend tests in Docker, on PostgreSQL 17 | 214 passed, 0 failed |
+| `ruff check` | Passed |
+| Migration upgrade, downgrade and upgrade again | Passed. The tables match the models |
+| Frontend `tsc`, `npm run build` | Passed. The build contains no mock data |
+| `npm run lint` | 0 errors, warnings as below |
+| `npm run verify` (mock mode) | 35 passed, 0 failed |
+
+The backend tests try every action from every status as every role: the allowed ones must work, and the rest must be refused and change nothing. They also cover simultaneous submissions, assignments and closures, undoing a step that fails halfway, confidential names, internal remarks, file checks and expired links.
+
+### In the browser, with the real backend
+
+One confidential grievance was taken through its whole life by three accounts:
+
+| Who | What was done |
+|---|---|
+| Employee | Signed in, submitted with an image, opened the image |
+| Administrator | Saw it on the dashboard, assigned it with an internal note |
+| Handler | Saw "Name withheld". The raw response had no name, ID or code. Started work, asked a question |
+| Everyone | Containers removed and started again. The data, file and session were still there |
+| Employee | Answered. The internal note was not visible |
+| Handler, employee | Recorded the resolution, then closed it |
+
+Also checked: registration, wrong password, password reset through the link in the server log, notifications, a PDF attachment, being sent back from an administrator page as an employee, every administrator page, sign out, and the message shown when the server is down.
+
+Escalation, rejection, reopening, reassignment, setup changes and user changes were tested by the automated tests, not by hand with the real backend.
+
+## Frontend in mock mode
+
+This section is from the earlier frontend phase.
+
+### Automated checks
 
 | Check | Result |
 |---|---|
@@ -14,7 +50,7 @@ Tested on 28 December 2026, on Windows 11 with the development server and the Cl
 
 `npm run verify` runs the real mock services outside the browser. It checks that dashboard figures equal the lists behind them, that search, sorting and paging are correct, who can see what, every status change, and account rules.
 
-## Checked in the browser
+### Checked in the browser
 
 | Area | What was done |
 |---|---|
@@ -48,10 +84,12 @@ Tested on 28 December 2026, on Windows 11 with the development server and the Cl
 
 ## Known limitations
 
-- No server or shared database. Each browser has its own copy of the data.
-- Sign-in and permissions run in the browser and are **not secure**. Demo passwords are stored unprotected.
-- File contents are not kept after a refresh.
-- Notifications appear only in the portal. No email or text message is sent.
+- Email is not sent. Password links are only written to the server log in development.
+- Notifications appear only in the portal, and are refreshed by the page rather than pushed.
+- Uploaded files are not scanned for viruses.
+- Sign-in attempt limits are kept in memory and reset when the server restarts.
+- It runs on one computer. Nothing is deployed on AWS.
+- Mock mode checks sign-in and permissions in the browser and is **not secure**.
 - Every escalation is decided on the administrator's page, whichever authority is named.
 - Target times, the 14-day reopening window and escalation authorities are demonstration values.
 - English only, light theme only.
