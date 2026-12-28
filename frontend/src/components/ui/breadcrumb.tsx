@@ -1,0 +1,33 @@
+import { ChevronRight } from 'lucide-react'
+import { Link } from 'react-router'
+
+export interface Crumb {
+  label: string
+  to?: string
+}
+
+export function Breadcrumb({ items }: { items: Crumb[] }) {
+  return (
+    <nav aria-label="Breadcrumb">
+      <ol className="flex flex-wrap items-center gap-1 text-[13px] text-ink-subtle">
+        {items.map((item, i) => {
+          const last = i === items.length - 1
+          return (
+            <li key={`${item.label}-${i}`} className="flex items-center gap-1">
+              {item.to && !last ? (
+                <Link to={item.to} className="rounded-sm hover:text-primary hover:underline">
+                  {item.label}
+                </Link>
+              ) : (
+                <span aria-current={last ? 'page' : undefined} className={last ? 'font-semibold text-ink-muted' : undefined}>
+                  {item.label}
+                </span>
+              )}
+              {!last && <ChevronRight className="size-3.5 text-line-strong" aria-hidden />}
+            </li>
+          )
+        })}
+      </ol>
+    </nav>
+  )
+}
