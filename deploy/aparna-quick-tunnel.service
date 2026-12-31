@@ -1,0 +1,20 @@
+[Unit]
+Description=Temporary Cloudflare Quick Tunnel for the Aparna demo (hostname changes on every start)
+Documentation=file:/home/ubuntu/CDIS-KLH-Y25-PROJECT/deploy/TUNNEL.md
+Wants=network-online.target
+After=network-online.target docker.service
+StartLimitIntervalSec=0
+
+[Service]
+# No auto-update: it would restart the tunnel and change the hostname.
+ExecStart=/usr/local/bin/cloudflared tunnel --no-autoupdate --metrics 127.0.0.1:20241 --url http://127.0.0.1:8080
+Restart=always
+RestartSec=20
+DynamicUser=yes
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

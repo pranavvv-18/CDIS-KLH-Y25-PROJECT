@@ -1,0 +1,76 @@
+name: aparna-grievance-prod
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    command:
+      - postgres
+      - -c
+      - shared_buffers=128MB
+      - -c
+      - max_connections=30
+    volumes:
+      - pgdata-prod:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  migrate:
+    build:
+      context: .
+      target: runtime
+    image: aparna-grievance-api-prod
+    command: ["alembic", "upgrade", "head"]
+    environment: &app-env
+      APP_ENV: ${APP_ENV}
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      JWT_SECRET: ${JWT_SECRET}
+      ACCESS_TOKEN_MINUTES: ${ACCESS_TOKEN_MINUTES:-15}
+      SESSION_HOURS: ${SESSION_HOURS:-12}
+      REMEMBERED_SESSION_DAYS: ${REMEMBERED_SESSION_DAYS:-30}
+      CORS_ORIGINS: ${CORS_ORIGINS}
+      PUBLIC_API_URL: ${PUBLIC_API_URL}
+      FRONTEND_URL: ${FRONTEND_URL}
+      UPLOAD_DIR: /srv/uploads
+      EMAIL_BACKEND: ${EMAIL_BACKEND:-disabled}
+      PASSWORD_RESET_MINUTES: ${PASSWORD_RESET_MINUTES:-30}
+      ACCOUNT_SETUP_HOURS: ${ACCOUNT_SETUP_HOURS:-72}
+      RATE_LIMIT_ENABLED: ${RATE_LIMIT_ENABLED:-true}
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+  api:
+    image: aparna-grievance-api-prod
+    environment: *app-env
+    volumes:
+      - /opt/aparna/uploads:/srv/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "127.0.0.1:8080:80"
+    volumes:
+      - ../deploy/frontend-dist:/usr/share/nginx/html:ro
+      - ../deploy/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      api:
+        condition: service_started
+    restart: unless-stopped
+
+volumes:
+  pgdata-prod:
