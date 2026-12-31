@@ -218,7 +218,7 @@ def sample_file(name: str, mime: str, title: str) -> CheckedFile:
     return check_file(name, mime, data)
 
 
-def add_setup(db: Session, now: datetime) -> dict[str, User]:
+def add_setup(db: Session, now: datetime, password_for: Callable[[str], str]) -> dict[str, User]:
     started = now - timedelta(days=540)
     for d in DATA["departments"]:
         db.add(Department(id=key(d["id"]), code=d["code"], name=d["name"], description=d["description"], created_at=started))
@@ -232,12 +232,13 @@ def add_setup(db: Session, now: datetime) -> dict[str, User]:
     for group, role in (("admins", Role.ADMIN), ("handlers", Role.HANDLER), ("employees", Role.EMPLOYEE)):
         for i, p in enumerate(DATA[group]):
             joined = now - timedelta(days=500 - i * 13)
+            email = f"{p['fullName'].lower().replace(' ', '.')}@{get_settings().employee_email_domain}"
             users[p["id"]] = User(
                 id=key(p["id"]),
                 role=role,
                 full_name=p["fullName"],
-                email=f"{p['fullName'].lower().replace(' ', '.')}@{get_settings().employee_email_domain}",
-                password_hash=hash_password(DEMO_PASSWORD),
+                email=email,
+                password_hash=hash_password(password_for(email)),
                 employee_code=p["code"],
                 designation=p["designation"],
                 department_id=key(p["departmentId"]),
@@ -302,20 +303,28 @@ def add_grievance(db: Session, rng: random.Random, spec: Spec, users: dict[str, 
         step(Workflow(db, g, actors[by], at))
 
 
+def populate(db: Session, now: datetime, saved: list[str], password_for: Callable[[str], str]) -> dict[str, User]:
+    """
+    Adds the whole dataset without committing. `password_for` gives the password for an email.
+    The storage key of each file written is added to `saved`, so the caller can remove them on failure.
+    """
+    rng = random.Random(20261228)  # noqa: S311  Repeatable demo data, not a secret.
+    users = add_setup(db, now, password_for)
+    for spec in sorted(FEATURED + history(rng, 62), key=lambda x: -x.age_days):
+        add_grievance(db, rng, spec, users, now, saved)
+    # Older notifications have been read, and very old ones are dropped.
+    db.execute(delete(Notification).where(Notification.at < now - timedelta(days=45)))
+    db.execute(update(Notification).where(Notification.at < now - timedelta(days=2.5)).values(read_at=Notification.at))
+    return users
+
+
 def seed(db: Session, now: datetime | None = None) -> bool:
     """Adds everything in one transaction. Returns False when the data is already there."""
     if db.scalar(select(User.id).where(User.id == key("u-adm-1"))):
         return False
-    now = now or utcnow()
-    rng = random.Random(20261228)  # noqa: S311  Repeatable demo data, not a secret.
     saved: list[str] = []
     try:
-        users = add_setup(db, now)
-        for spec in sorted(FEATURED + history(rng, 62), key=lambda x: -x.age_days):
-            add_grievance(db, rng, spec, users, now, saved)
-        # Older notifications have been read, and very old ones are dropped.
-        db.execute(delete(Notification).where(Notification.at < now - timedelta(days=45)))
-        db.execute(update(Notification).where(Notification.at < now - timedelta(days=2.5)).values(read_at=Notification.at))
+        populate(db, now or utcnow(), saved, lambda _email: DEMO_PASSWORD)
         db.commit()
     except BaseException:
         db.rollback()

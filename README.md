@@ -69,7 +69,7 @@ To show only the interface, without Docker, use `npm run dev:mock`. It keeps dem
 |---|---|
 | `npm run build`, `npm run lint` | Type-check and build, check code style |
 | `npm run verify` | 35 checks on mock mode |
-| `docker compose --profile test run --rm --build tests` | 214 backend tests on a throwaway PostgreSQL |
+| `docker compose --profile test run --rm --build tests` | 239 backend tests on a throwaway PostgreSQL |
 
 More commands, and running the API without Docker, are in [backend/README.md](backend/README.md).
 

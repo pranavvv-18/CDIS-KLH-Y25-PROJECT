@@ -47,7 +47,41 @@ Every demo account has the password `demo1234`:
 | `docker compose run --rm migrate` | Apply new migrations. `up` also does this |
 | `docker compose --profile test run --rm --build tests` | Run all tests against a separate throwaway database |
 
-Starting the containers applies migrations but never deletes data or adds demo data. The seed command works only when `APP_ENV=development`.
+Starting the containers applies migrations but never deletes data or adds demo data. `scripts.seed` works only when `APP_ENV=development`. For a production server, see [below](#demo-data-on-a-production-server).
+
+## Demo data on a production server
+
+`scripts/seed_production_demo.py` adds the same **fictional academic demonstration data** (33 people, 90 grievances) to an **empty** production database. Every account gets its own random password, saved only in `/opt/aparna/demo-credentials.txt`.
+
+It refuses to run if `APP_ENV` is not `production`, if the database holds any data, or if the credentials file already exists. It never deletes existing data. If it fails, everything it added is removed.
+
+### Run it
+
+On the server, in this folder, signed in as the deployment user. Back up the database first. `.env` must have `APP_ENV=production`, and the API must be running from the current code (`docker compose up -d --build`).
+
+```bash
+sudo install -d -m 750 -o "$(id -un)" -g "$(id -gn)" /opt/aparna
+```
+
+```bash
+docker compose run --rm --no-deps --user root -v /opt/aparna:/opt/aparna api python -m scripts.seed_production_demo --owner "$(id -u):$(id -g)"
+```
+
+The first command also sets the owner and mode of `/opt/aparna` if it already exists, so skip it if other services use that folder. Root is needed only to give you the credentials file; the rest runs as the API's own account. The API must be able to write to `uploads/` (user 10001).
+
+### Check it
+
+| Check | Expected |
+|---|---|
+| `stat -c '%a %U' /opt/aparna/demo-credentials.txt` | `600` and your user name |
+| `grep -c '@' /opt/aparna/demo-credentials.txt` | `33` |
+| Run the second command again | `Refused: The demo data is already there.` |
+| Sign in on the site as an employee, a handler and an administrator from the file | Each works, and their grievances and attachments open |
+| Sign in with `demo1234` | Fails |
+
+Then copy the passwords to a password manager and delete the file. They cannot be recovered from the database. Anyone holding an administrator password can see and change everything, so share only the accounts a viewer needs.
+
+The data has no removal command. Do not use this database for real grievances later; start with a new one.
 
 ## Without Docker for the API
 
@@ -98,7 +132,7 @@ flowchart LR
 | `app/workflows` | The grievance lifecycle. The only code that changes a status |
 | `app/storage` | Saving and checking files |
 | `alembic` | Migrations |
-| `scripts` | Demo data and the parallel test runner |
+| `scripts` | Demo data for development and production, and the parallel test runner |
 
 Endpoints are listed in [docs/API_CONTRACT.md](../docs/API_CONTRACT.md), roles and status changes in [docs/PERMISSIONS.md](../docs/PERMISSIONS.md), and tables in [docs/DATABASE.md](../docs/DATABASE.md).
 

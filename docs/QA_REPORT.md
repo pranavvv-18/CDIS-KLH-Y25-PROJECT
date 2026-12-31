@@ -8,7 +8,7 @@ Tested on 28 December 2026, on Windows 11, with Docker Desktop and the Claude de
 
 | Check | Result |
 |---|---|
-| Backend tests in Docker, on PostgreSQL 17 | 214 passed, 0 failed |
+| Backend tests in Docker, on PostgreSQL 17 | 239 passed, 0 failed |
 | `ruff check` | Passed |
 | Migration upgrade, downgrade and upgrade again | Passed. The tables match the models |
 | Frontend `tsc`, `npm run build` | Passed. The build contains no mock data |
